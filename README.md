@@ -6,6 +6,8 @@ Paste a URL. Stampede sends a crowd of AI users through your site in real cloud 
 
 Live: https://stampede-sooty.vercel.app · Try it on the bundled demo store: https://stampede-sooty.vercel.app/shop
 
+Films: [54 s demo](https://stampede-sooty.vercel.app/film/stampede-demo.mp4) · [29 s launch cut](https://stampede-sooty.vercel.app/film/stampede-launch.mp4)
+
 ## The crowd
 
 | Persona | How they use the web |

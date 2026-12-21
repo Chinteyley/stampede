@@ -45,9 +45,10 @@ export default function Home() {
           <span className="display text-xl font-black tracking-tight">STAMPEDE</span>
           <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[11px] text-ink-3">beta</span>
         </div>
-        <a href="https://github.com/Chinteyley/stampede" className="font-mono text-xs text-ink-2 hover:text-ink">
-          github
-        </a>
+        <div className="flex items-center gap-5 font-mono text-xs text-ink-2">
+          <a href="/film/stampede-demo.mp4" className="hover:text-ink">watch the demo</a>
+          <a href="https://github.com/Chinteyley/stampede" className="hover:text-ink">github</a>
+        </div>
       </nav>
 
       <section className="mt-16 sm:mt-24">
