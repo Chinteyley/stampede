@@ -4,7 +4,7 @@ export function Avatar({ persona, size = 40, ring = true }: { persona: Persona; 
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/personas/${persona.id}.jpg`}
+      src={`/personas/${persona.id}.svg`}
       alt={persona.name}
       width={size}
       height={size}

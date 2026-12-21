@@ -335,7 +335,7 @@ function Interviews({ crowd }: { crowd: User[] }) {
                 ) : null}
                 <div className="p-4">
                   <div className="flex items-center gap-2 text-sm font-semibold">
-                    {!c.videoUrl && <Avatar persona={p} size={28} ring={false} />}
+                    {!c.videoUrl && <Avatar persona={p} size={44} ring={false} />}
                     {p.name}
                     <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: USER_COLOR[c.status] }}>
                       {USER_LABEL[c.status]}

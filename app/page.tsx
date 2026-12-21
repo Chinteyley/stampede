@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api } from "@/convex/_generated/api";
 import { PERSONAS } from "@/convex/personas";
-import { Avatar } from "@/components/Avatar";
 
 const STATUS_COLOR: Record<string, string> = {
   mapping: "var(--gold)",
@@ -101,12 +100,13 @@ export default function Home() {
         <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-ink-3">The crowd</h2>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {PERSONAS.map((p) => (
-            <div key={p.id} className="rounded-2xl border border-line bg-panel p-4">
-              <Avatar persona={p} size={48} />
-              <div className="mt-3 font-semibold">
+            <div key={p.id} className="overflow-hidden rounded-2xl border border-line bg-panel">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/personas/${p.id}.svg`} alt={`${p.name}, illustrated`} className="aspect-square w-full" />
+              <div className="px-4 pt-3 font-semibold">
                 {p.name}, {p.age}
               </div>
-              <div className="mt-1 text-sm leading-snug text-ink-2">{p.tagline}</div>
+              <div className="px-4 pb-4 pt-1 text-sm leading-snug text-ink-2">{p.tagline}</div>
             </div>
           ))}
         </div>

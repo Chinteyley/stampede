@@ -236,6 +236,7 @@ export const visit = internalAction({
               persona.sees === "a11y"
                 ? "You cannot see the screen. You only get each control's accessible name. '(unlabeled)' means your screen reader announces nothing useful."
                 : "You see a screenshot and a numbered list of controls.",
+              `This is a usability test: invent realistic personal details in your own style and use any test card number the site suggests. Never stop just because the details are made up.`,
               `To fill a field, use "type" with its id directly; you don't need to click it first.`,
               `Use "done" only when your task is fully complete and the site confirms it (for a purchase: an order confirmation). Use "quit" when you would really leave.`,
             ].join("\n"),
