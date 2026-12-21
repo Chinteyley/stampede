@@ -38,3 +38,6 @@ Added a 29 s launch film and a 54 s demo, both built from a real run's screensho
 
 ### 2026-12-21 - 1f9b82f
 Wired Sentry into the Next.js app and confirmed a real client error reached the project; that report exposed a crash on malformed run links, now rendered as "no such stampede". The iMessage loop is live: a text to the Photon line reached the Convex webhook and the bot replied (`instrumentation*.ts`, `convex/runs.ts`, `convex/imessage.ts`). Re-rendered both films with sharper screens and fixed text overflow (`public/film/`).
+
+### 2026-12-21 - ba4b20b
+Anchor Browser is now carrying the crowd. Anchor rate-limits session creation when five users arrive together, so a 429 now waits and retries instead of dropping that user onto Firecrawl; a production run on the demo store put all five personas in Anchor sessions with live view (`convex/browsers.ts`).
