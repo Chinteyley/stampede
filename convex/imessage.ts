@@ -1,6 +1,6 @@
 // The iMessage front door. Any message with a URL starts a stampede on it;
 // the verdict comes back to the same conversation when the crowd is done.
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { internalAction } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
@@ -40,7 +40,8 @@ export const respond = internalAction({
           args.turnId,
         );
       } catch (err) {
-        await say(ctx, args.spaceId, `Couldn't start: ${String(err).replace(/^.*Error: /, "").slice(0, 120)}`, args.turnId);
+        const reason = err instanceof ConvexError ? String(err.data) : "something went wrong on our side";
+        await say(ctx, args.spaceId, `Couldn't start: ${reason}`, args.turnId);
       }
     }
     await photon.completeTurn(ctx, args);

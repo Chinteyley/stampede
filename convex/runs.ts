@@ -1,20 +1,21 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { eventKind, interviewStatus, userStatus, verdict } from "./schema";
 import { PERSONAS } from "./personas";
 
-const MAX_RUNS_PER_HOUR = 6;
+const MAX_RUNS_PER_HOUR = 20;
+const MAX_ACTIVE_RUNS = 2;
 const DEFAULT_CROWD = 5;
 
 function normalizeUrl(raw: string): URL {
   const withScheme = /^https?:\/\//i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`;
   const url = new URL(withScheme);
-  if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Only http(s) URLs");
+  if (url.protocol !== "https:" && url.protocol !== "http:") throw new ConvexError("Only http(s) URLs");
   const h = url.hostname;
   if (h === "localhost" || /^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(h) || h.endsWith(".internal")) {
-    throw new Error("Stampede only visits public sites");
+    throw new ConvexError("Stampede only visits public sites");
   }
   return url;
 }
@@ -24,10 +25,16 @@ async function createRun(
   args: { url: string; brief?: string; crowdSize?: number; notifySpace?: string },
 ): Promise<Id<"runs">> {
   const url = normalizeUrl(args.url);
+  // Browser providers cap concurrent sessions, so only a couple of crowds run at once.
   const recent = await ctx.db.query("runs").order("desc").take(MAX_RUNS_PER_HOUR);
   const hourAgo = Date.now() - 60 * 60 * 1000;
+  const stale = Date.now() - 20 * 60 * 1000;
+  const active = recent.filter((r) => (r.status === "mapping" || r.status === "stampeding") && r.startedAt > stale);
+  if (active.length >= MAX_ACTIVE_RUNS) {
+    throw new ConvexError("A crowd is already running. Watch it live or try again in a few minutes.");
+  }
   if (recent.length === MAX_RUNS_PER_HOUR && recent.every((r) => r.startedAt > hourAgo)) {
-    throw new Error("The crowd is busy. Try again in a few minutes.");
+    throw new ConvexError("The crowd needs a breather. Try again later this hour.");
   }
   const identity = await ctx.auth.getUserIdentity();
   const runId = await ctx.db.insert("runs", {
