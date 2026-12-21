@@ -1,0 +1,43 @@
+{
+  "name": "stampede",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@mendable/firecrawl-js": "^4.61.0",
+    "@photon-ai/convex": "^0.3.1",
+    "anchorbrowser": "^1.0.0",
+    "convex": "^1.52.0",
+    "next": "16.5.3",
+    "playwright-core": "^1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "supermemory": "^5.1.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "packageManager": "bun@1.5.0",
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
+}
