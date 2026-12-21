@@ -36,5 +36,5 @@ Made the crowd faster and sturdier. Each step reuses one screenshot for the log 
 ### 2026-12-21 - d6728a9
 Added a 29 s launch film and a 54 s demo, both built from a real run's screenshots and a screen recording of the live war room, and linked them from the landing page and README (`public/film/`, `app/page.tsx`).
 
-### 2026-12-21 - working tree
+### 2026-12-21 - 1f9b82f
 Wired Sentry into the Next.js app and confirmed a real client error reached the project; that report exposed a crash on malformed run links, now rendered as "no such stampede". The iMessage loop is live: a text to the Photon line reached the Convex webhook and the bot replied (`instrumentation*.ts`, `convex/runs.ts`, `convex/imessage.ts`). Re-rendered both films with sharper screens and fixed text overflow (`public/film/`).
