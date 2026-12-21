@@ -67,6 +67,7 @@ export async function askJson<T>(
     messages: [{ role: "user", content: opts.content }],
     output_config: { format: { type: "json_schema", schema: closed(opts.schema) } },
   });
+  if (res.stop_reason === "max_tokens") throw new Error("model ran out of tokens before finishing its reply");
   const text = res.content
     .filter((b): b is Anthropic.Messages.TextBlock => b.type === "text")
     .map((b) => b.text)

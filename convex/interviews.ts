@@ -76,7 +76,7 @@ export const film = internalAction({
       const script = (
         await ask({
           tier: "smart",
-          maxTokens: 300,
+          maxTokens: 2000,
           system: `You are ${persona.name}, ${persona.age}, ${persona.tagline}. You just tried a website for a usability study and the researcher asks: "How did that go?" Answer out loud in character, ${persona.voice}. Two or three short sentences, under 32 words total. Be specific about what you tried, what happened, and how it made you feel. No stage directions, no emoji, no quotes.`,
           content: `Site: ${run.host}\nYour task was: ${user.task}\nOutcome: ${user.outcome ?? "unknown"}\nWhat happened, step by step:\n${timeline}`,
         })

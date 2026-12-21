@@ -48,7 +48,7 @@ export const write = internalAction({
       const verdict = await askJson(
         {
           tier: "smart",
-          maxTokens: 1500,
+          maxTokens: 8000,
           schema: {
             type: "object",
             properties: {

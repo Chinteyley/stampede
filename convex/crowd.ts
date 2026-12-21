@@ -123,9 +123,17 @@ function fingerprint(o: Observation): string {
   return `${o.url}|${o.text.length}|${o.controls.length}|${o.text.slice(0, 200)}`;
 }
 
-async function snap(ctx: ActionCtx, page: Page, crowdId: Id<"crowd">): Promise<Id<"_storage"> | undefined> {
+// Screenshots the page and stores it as the user's latest frame. The bytes go
+// to `keep` so the next step's model call can reuse them instead of capturing again.
+async function snap(
+  ctx: ActionCtx,
+  page: Page,
+  crowdId: Id<"crowd">,
+  keep: (buf: Buffer) => void,
+): Promise<Id<"_storage"> | undefined> {
   try {
     const buf = await page.screenshot({ type: "jpeg", quality: 55, timeout: 5000 });
+    keep(buf);
     const shot = await ctx.storage.store(new Blob([new Uint8Array(buf)], { type: "image/jpeg" }));
     await ctx.runMutation(internal.runs.patchUser, { crowdId, lastShot: shot });
     return shot;
@@ -164,6 +172,10 @@ export const visit = internalAction({
     }
 
     let frustration = 0;
+    let frame: Buffer | null = null;
+    const keep = (buf: Buffer) => {
+      frame = buf;
+    };
     const log = (kind: EventKind, text: string, extra: { url?: string; shot?: Id<"_storage"> } = {}) =>
       ctx.runMutation(internal.runs.log, { crowdId, kind, text, frustration, ...extra });
 
@@ -199,7 +211,7 @@ export const visit = internalAction({
       await page.goto(run.url, { waitUntil: "domcontentloaded", timeout: 30000 });
       await page.waitForTimeout(1200);
       await patch({ status: "browsing", currentUrl: page.url() });
-      await log("arrive", `Arrived. ${user.task}`, { url: page.url(), shot: await snap(ctx, page, crowdId) });
+      await log("arrive", `Arrived. ${user.task}`, { url: page.url(), shot: await snap(ctx, page, crowdId, keep) });
 
       let fails = 0;
       let lastClick = null as { id: number; count: number } | null;
@@ -210,12 +222,12 @@ export const visit = internalAction({
           break;
         }
         const before = await page.evaluate(observe, persona.sees);
-        const shot = persona.sees === "screen" ? await page.screenshot({ type: "jpeg", quality: 50 }) : null;
+        const shot = persona.sees === "screen" ? (frame ?? (await page.screenshot({ type: "jpeg", quality: 50 }))) : null;
 
         const move = await askJson(
           {
             tier: "fast",
-            maxTokens: 400,
+            maxTokens: 2000,
             schema: MOVE_SCHEMA,
             system: [
               `You are ${persona.name}, ${persona.age}. ${persona.tagline}. ${persona.style}`,
@@ -225,7 +237,7 @@ export const visit = internalAction({
                 ? "You cannot see the screen. You only get each control's accessible name. '(unlabeled)' means your screen reader announces nothing useful."
                 : "You see a screenshot and a numbered list of controls.",
               `To fill a field, use "type" with its id directly; you don't need to click it first.`,
-              `Use "done" only when you clearly achieved your task. Use "quit" when you would really leave.`,
+              `Use "done" only when your task is fully complete and the site confirms it (for a purchase: an order confirmation). Use "quit" when you would really leave.`,
             ].join("\n"),
             content: [
               ...(shot
@@ -257,7 +269,7 @@ export const visit = internalAction({
           finalStatus = move.action === "done" ? "succeeded" : "quit";
           await log(move.action === "done" ? "success" : "quit", `${move.thought} ${outcome !== move.thought ? outcome : ""}`.trim(), {
             url: page.url(),
-            shot: await snap(ctx, page, crowdId),
+            shot: await snap(ctx, page, crowdId, keep),
           });
           break;
         }
@@ -318,7 +330,7 @@ export const visit = internalAction({
         }
         history.push(`${step}. "${move.thought}" → ${did}`);
         await patch({ currentUrl: page.url() });
-        const stepShot = await snap(ctx, page, crowdId);
+        const stepShot = await snap(ctx, page, crowdId, keep);
 
         if (crashes.length) {
           fails += 1;
@@ -351,7 +363,10 @@ export const visit = internalAction({
     }
 
     await patch({ status: finalStatus, outcome, frustration });
-    await remember(run.host, persona.id, `On ${new Date().toISOString().slice(0, 10)} I tried: ${user.task} Outcome: ${outcome}`);
+    // Only real visits become memories; infrastructure failures aren't experiences.
+    if (finalStatus !== "error") {
+      await remember(run.host, persona.id, `Last visit I tried: ${user.task} What happened: ${outcome}`);
+    }
     await ctx.runMutation(internal.runs.userLeft, { crowdId });
   },
 });

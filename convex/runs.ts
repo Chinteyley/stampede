@@ -241,7 +241,7 @@ export const patchInterview = internalMutation({
 export const finish = internalMutation({
   args: { runId: v.id("runs"), verdict },
   handler: async (ctx, { runId, verdict }) => {
-    await ctx.db.patch("runs", runId, { verdict, status: "done", finishedAt: Date.now() });
+    await ctx.db.patch("runs", runId, { verdict, status: "done", error: undefined, finishedAt: Date.now() });
     const run = await ctx.db.get("runs", runId);
     if (run?.notifySpace) await ctx.scheduler.runAfter(0, internal.imessage.sendVerdict, { runId });
   },

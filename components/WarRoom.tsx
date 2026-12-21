@@ -325,18 +325,17 @@ function Interviews({ crowd }: { crowd: User[] }) {
             const p = personaById(c.personaId);
             return (
               <article key={c._id} className="overflow-hidden rounded-2xl border border-line bg-panel">
-                <div className="relative aspect-video bg-ground">
-                  {c.videoUrl ? (
-                    <video src={c.videoUrl} controls playsInline className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="flex h-full flex-col items-center justify-center gap-3">
-                      <Avatar persona={p} size={72} />
-                      <span className="font-mono text-xs text-ink-3">{INTERVIEW_LABEL[c.interviewStatus ?? "writing"]}</span>
-                    </div>
-                  )}
-                </div>
+                {c.videoUrl ? (
+                  <video src={c.videoUrl} controls playsInline className="aspect-video w-full bg-ground object-cover" />
+                ) : c.interviewStatus === "voicing" || c.interviewStatus === "filming" ? (
+                  <div className="flex aspect-video flex-col items-center justify-center gap-3 bg-ground">
+                    <Avatar persona={p} size={72} />
+                    <span className="font-mono text-xs text-ink-3">{INTERVIEW_LABEL[c.interviewStatus]}</span>
+                  </div>
+                ) : null}
                 <div className="p-4">
                   <div className="flex items-center gap-2 text-sm font-semibold">
+                    {!c.videoUrl && <Avatar persona={p} size={28} ring={false} />}
                     {p.name}
                     <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: USER_COLOR[c.status] }}>
                       {USER_LABEL[c.status]}

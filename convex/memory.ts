@@ -17,10 +17,12 @@ export async function recall(host: string, personaId: string): Promise<string | 
   try {
     const { results } = await sm.search(namespace(host, personaId), {
       query: "What happened on my last visit to this site, and what went wrong?",
-      limit: 3,
+      limit: 2,
     });
-    const lines = results.map((r) => r.memory ?? r.chunk).filter((x): x is string => Boolean(x));
-    return lines.length ? lines.join(" ").slice(0, 500) : null;
+    const lines = results
+      .map((r) => r.memory ?? r.chunk)
+      .filter((x): x is string => Boolean(x) && !/Error:|402|rate limit/i.test(x!));
+    return lines.length ? lines.join(" ").slice(0, 280) : null;
   } catch {
     return null;
   }

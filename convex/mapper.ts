@@ -43,7 +43,7 @@ export const map = internalAction({
       const plan = await askJson(
         {
           tier: "smart",
-          maxTokens: 1200,
+          maxTokens: 6000,
           schema: {
             type: "object",
             properties: {
