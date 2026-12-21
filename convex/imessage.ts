@@ -26,7 +26,7 @@ export const respond = internalAction({
       .join(" ");
     const match = text.match(URLISH);
     if (!match) {
-      await say(ctx, args.spaceId, "Send me a link and I'll send a crowd of AI users through it. Try: stampede.vercel.app/shop", args.turnId);
+      await say(ctx, args.spaceId, `Send me a link and I'll send a crowd of AI users through it. Try: ${siteUrl().replace(/^https?:\/\//, "")}/shop`, args.turnId);
     } else {
       try {
         const runId: Id<"runs"> = await ctx.runMutation(internal.runs.startFromMessage, {

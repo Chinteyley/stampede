@@ -8,12 +8,12 @@
 - **Frontend:** Vercel
 - **Convex deployment:** https://dazzling-bullfrog-822.convex.cloud
 - **Components:** @photon-ai/convex
-- **Partner stack:** convex, firecrawl, photon, supermemory, hedra, anchorbrowser
+- **Partner stack:** convex, firecrawl, photon, supermemory, sentry, hedra, anchorbrowser
 - **Convex features:** schema, indexes, queries, mutations, actions, Node actions, HTTP actions, scheduled functions, file storage, realtime queries, registered component
 - **Auth:** none
 - **AI models:** claude-haiku-5-5, claude-sonnet-5-5
 - **Started:** 2026-12-21T03:48:17Z
-- **Last updated:** 2026-12-21T04:30:29Z
+- **Last updated:** 2026-12-21T05:10:00Z
 
 ## Partner evidence
 
@@ -21,6 +21,7 @@
 - **Firecrawl:** maps and scrapes the target site to plan persona tasks; browser sessions as the fallback provider (`convex/mapper.ts`, `convex/browsers.ts`)
 - **Photon:** `@photon-ai/convex` component receives iMessages with a URL, starts a run and texts the verdict back (`convex/convex.config.ts`, `convex/photon.ts`, `convex/imessage.ts`, `convex/http.ts`)
 - **Supermemory:** per-site, per-persona memory so returning users remember earlier visits (`convex/memory.ts`)
+- **Sentry:** error monitoring for the Next.js app, client, server and edge (`instrumentation.ts`, `instrumentation-client.ts`, `sentry.server.config.ts`, `app/global-error.tsx`, `next.config.ts`)
 - **Hedra:** exit-interview voice (ElevenLabs v3) and talking-portrait video (OmniHuman 1.5) via `api.hedra.com`; transcript-only until `HEDRA_API_KEY` is set (`convex/interviews.ts`)
 - **Anchor Browser:** primary provider for the crowd's cloud browsers, CDP plus live view (`convex/browsers.ts`)
 
@@ -34,3 +35,6 @@ Made the crowd faster and sturdier. Each step reuses one screenshot for the log 
 
 ### 2026-12-21 - d6728a9
 Added a 29 s launch film and a 54 s demo, both built from a real run's screenshots and a screen recording of the live war room, and linked them from the landing page and README (`public/film/`, `app/page.tsx`).
+
+### 2026-12-21 - working tree
+Wired Sentry into the Next.js app and confirmed a real client error reached the project; that report exposed a crash on malformed run links, now rendered as "no such stampede". The iMessage loop is live: a text to the Photon line reached the Convex webhook and the bot replied (`instrumentation*.ts`, `convex/runs.ts`, `convex/imessage.ts`). Re-rendered both films with sharper screens and fixed text overflow (`public/film/`).

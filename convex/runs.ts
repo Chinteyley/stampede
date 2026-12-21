@@ -69,8 +69,11 @@ export type RunView = {
 };
 
 export const get = query({
-  args: { runId: v.id("runs") },
-  handler: async (ctx, { runId }): Promise<RunView | null> => {
+  // A plain string, so a mistyped or stale link renders "no such stampede" instead of throwing.
+  args: { runId: v.string() },
+  handler: async (ctx, args): Promise<RunView | null> => {
+    const runId = ctx.db.normalizeId("runs", args.runId);
+    if (!runId) return null;
     const run = await ctx.db.get("runs", runId);
     if (!run) return null;
     const crowdDocs = await ctx.db.query("crowd").withIndex("by_run", (q) => q.eq("runId", runId)).take(20);
