@@ -18,12 +18,26 @@ async function openAnchor(persona: Persona): Promise<CloudBrowser> {
   const apiKey = process.env.ANCHORBROWSER_API_KEY;
   if (!apiKey) throw new Error("ANCHORBROWSER_API_KEY is not set");
   anchor.setConfig({ auth: () => apiKey });
-  const session = await Sessions.createSession({
-    body: {
-      session: { recording: { active: true }, timeout: { max_duration: 10, idle_timeout: 1 } },
-      browser: { viewport: persona.viewport },
-    },
-  });
+  const create = () =>
+    Sessions.createSession({
+      body: {
+        session: { recording: { active: true }, timeout: { max_duration: 10, idle_timeout: 1 } },
+        browser: { viewport: persona.viewport },
+      },
+    });
+  // Anchor rate-limits session creation when the whole crowd arrives at once,
+  // so a 429 waits a moment instead of pushing that user onto the fallback.
+  // The SDK throws the parsed error body, e.g. { error: { code: 429, message } }.
+  let session: Awaited<ReturnType<typeof create>> | undefined;
+  for (let attempt = 0; !session; attempt++) {
+    try {
+      session = await create();
+    } catch (err) {
+      const body = (err as { error?: { code?: number; message?: string } }).error;
+      if (body?.code !== 429 || attempt >= 3) throw new Error(`Anchor ${body?.code ?? ""} ${body?.message ?? String(err)}`);
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    }
+  }
   const id = session.data?.id;
   const cdp = session.data?.cdp_url;
   if (!id || !cdp) throw new Error("Anchor returned no session");
